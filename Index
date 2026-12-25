@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HISTORY | Video Archive</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root {
+  --bg:#101113;
+  --panel:#191a1d;
+  --gold:#c6a66b;
+  --gold2:#e0c58e;
+  --text:#f4f0e8;
+  --muted:#a6a39c;
+  --line:#343438;
+  --danger:#e58b82;
+  --success:#83bd91;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hero{
+  min-height:290px;padding:32px 22px 42px;
+  display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(90deg,#101113 0%,#101113dd 60%,#10111399),
+  radial-gradient(circle at 80% 30%,#5b482a,#191a1d 65%);
+  border-bottom:1px solid var(--line)
+}
+.topbar{
+  max-width:1100px;width:100%;margin:0 auto 45px;
+  display:flex;justify-content:space-between;align-items:center
+}
+.logo{color:var(--gold2);font-weight:600;letter-spacing:4px;font-size:15px}
+.eyebrow{color:var(--gold);letter-spacing:4px;font-size:11px;margin-bottom:10px}
+.hero-inner{width:100%;max-width:1100px;margin:auto}
+.hero h1{
+  font-family:Georgia,serif;font-size:clamp(42px,9vw,76px);
+  line-height:1;margin:0 0 15px;letter-spacing:2px
+}
+.hero p{color:#c2bdb2;max-width:500px;line-height:1.8;margin:0}
+.status{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:22px}
+.dot{width:7px;height:7px;border-radius:50%;background:#d3a95e}
+.status.success .dot{background:var(--success)}
+.status.error .dot{background:var(--danger)}
+.container{max-width:1100px;padding:35px 20px 70px;margin:auto}
+.heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:22px}
+.heading h2{margin:0;font-size:25px;font-weight:500}
+.heading p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.goldline{width:45px;height:2px;background:var(--gold);margin-bottom:12px}
+.toolbar{display:grid;grid-template-columns:1fr 190px;gap:12px;margin-bottom:25px}
+.field{
+  width:100%;background:var(--panel);color:var(--text);
+  border:1px solid var(--line);border-radius:8px;padding:13px 15px;outline:none
+}
+.field:focus{border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.thumb{aspect-ratio:16/9;background:#252528;position:relative;cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:cover;opacity:.85}
+.play{position:absolute;inset:0;display:grid;place-items:center;font-size:35px;color:white;background:#0002}
+.body{padding:16px}
+.category{color:var(--gold);font-size:11px;letter-spacing:1px;margin-bottom:8px}
+.body h3{font-size:17px;line-height:1.5;margin:0 0 8px;font-weight:500}
+.desc{color:var(--muted);font-size:12px;line-height:1.7;min-height:40px;margin:0 0 15px}
+.actions{display:flex;gap:8px}
+.btn{
+  border:1px solid var(--gold);background:var(--gold);color:#17130c;
+  border-radius:6px;padding:10px 14px;font-size:13px
+}
+.btn.secondary{background:transparent;color:var(--gold2)}
+.actions .btn{flex:1}
+.empty,.loading{
+  padding:45px 15px;text-align:center;color:var(--muted);
+  border:1px dashed var(--line);border-radius:10px;grid-column:1/-1
+}
+.admin{margin-top:50px;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.admin h2{margin:0 0 5px;font-size:20px}
+.admin p{color:var(--muted);font-size:13px}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+.modal{
+  position:fixed;inset:0;z-index:10;background:#000e;
+  display:flex;align-items:center;justify-content:center;padding:15px
+}
+.hidden{display:none!important}
+.modalbox{width:100%;max-width:850px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modalhead h3{margin:0}
+.close{background:none;color:white;border:0;font-size:25px}
+.player{width:100%;aspect-ratio:16/9;border:0;background:black}
+.record{font-size:12px;color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:25px;text-align:center;color:#777;font-size:11px;letter-spacing:2px}
+@media(max-width:750px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){
+  .grid,.toolbar,.admin-grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .hero{min-height:260px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="topbar">
+    <div class="logo">HISTORY ARCHIVE</div>
+    <div class="eyebrow">EST. HISTORY HUB</div>
+  </div>
+  <div class="hero-inner">
+    <div class="eyebrow">EXPLORE THE PAST</div>
+    <h1>HISTORY</h1>
+    <p>เปิดประตูสู่เรื่องราวในอดีต เรียนรู้เหตุการณ์ บุคคล และอารยธรรมที่เปลี่ยนแปลงโลก</p>
+    <div id="lineStatus" class="status">
+      <span class="dot"></span>
+      <span id="lineStatusText">กำลังเชื่อมต่อ LINE...</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section>
+    <div class="heading">
+      <div>
+        <div class="goldline"></div>
+        <h2>คลังวิดีโอประวัติศาสตร์</h2>
+        <p>HISTORY VIDEO COLLECTION</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" class="field" placeholder="ค้นหาชื่อวิดีโอ..." oninput="render()">
+      <select id="category" class="field" onchange="render()">
+        <option value="">ทุกหมวดหมู่</option>
+      </select>
+    </div>
+    <div id="videos" class="grid">
+      <div class="loading">กำลังโหลดวิดีโอ...</div>
+    </div>
+  </section>
+
+  <section class="admin">
+    <h2>เพิ่มวิดีโอใหม่</h2>
+    <p>เพิ่มเนื้อหาเข้าสู่คลัง HISTORY VIDEO ARCHIVE</p>
+    <div class="admin-grid">
+      <input id="title" class="field full" placeholder="ชื่อวิดีโอ">
+      <input id="url" class="field full" placeholder="ลิงก์ YouTube">
+      <input id="cat" class="field" placeholder="หมวดหมู่">
+      <input id="desc" class="field" placeholder="คำอธิบาย">
+      <button class="btn full" onclick="addVideo()">+ เพิ่มวิดีโอ</button>
+    </div>
+    <p id="addStatus"></p>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeVideo()">
+  <div class="modalbox">
+    <div class="modalhead">
+      <h3 id="modalTitle">วิดีโอ</h3>
+      <button class="close" onclick="closeVideo()">×</button>
+    </div>
+    <iframe id="frame" class="player"
+      allow="autoplay; encrypted-media; picture-in-picture"
+      allowfullscreen></iframe>
+    <p id="recordStatus" class="record"></p>
+  </div>
+</div>
+
+<footer>HISTORY HUB · EXPLORE THE PAST</footer>
+
+<script>
+'use strict';
+
+const LIFF_ID = '2013428635-HGUpl1Lt';
+
+/* ใส่ URL /exec ของ Apps Script ที่ Deploy แล้ว */
+const API_URL = 'วาง_URL_EXEC_ตรงนี้';
+
+let userId = '';
+let videos = [];
+let liffReady = false;
+
+const $ = id => document.getElementById(id);
+
+function status(message, type = '') {
+  $('lineStatusText').textContent = message;
+  $('lineStatus').className = 'status ' + type;
+}
+
+function api(params) {
+  return new Promise((resolve, reject) => {
+    if (!API_URL.startsWith('https://script.google.com/macros/s/')) {
+      reject(new Error('ยังไม่ได้ใส่ API URL'));
+      return;
+    }
+
+    const callback = 'historyCallback' + Date.now() +
+      Math.floor(Math.random() * 10000);
+
+    const script = document.createElement('script');
+    const query = new URLSearchParams({
+      ...params,
+      callback: callback
+    });
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error('เชื่อมต่อฐานข้อมูลหมดเวลา'));
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[callback];
+      script.remove();
+    }
+
+    window[callback] = data => {
+      cleanup();
+      if (data && data.success) resolve(data);
+      else reject(new Error(data && data.error || 'เกิดข้อผิดพลาด'));
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error('เรียก API ไม่สำเร็จ ตรวจ URL และการ Deploy'));
+    };
+
+    script.src = API_URL + '?' + query.toString();
+    document.body.appendChild(script);
+  });
+}
+
+async function initLine() {
+  try {
+    if (!window.liff) throw new Error('โหลด LIFF SDK ไม่สำเร็จ');
+
+    status('กำลังเริ่มต้น LINE...');
+    await liff.init({ liffId: LIFF_ID });
+
+    if (!liff.isLoggedIn()) {
+      status('กำลังเข้าสู่ระบบ LINE...');
+      liff.login({ redirectUri: location.href });
+      return;
+    }
+
+    const profile = await liff.getProfile();
+    userId = profile.userId;
+
+    if (!userId) throw new Error('ไม่พบ LINE User ID');
+
+    liffReady = true;
+    status('เชื่อมต่อ LINE สำเร็จ', 'success');
+
+  } catch (error) {
+    status('เชื่อมต่อ LINE ไม่สำเร็จ: ' + error.message, 'error');
+  }
+}
+
+async function loadVideos() {
+  $('videos').innerHTML =
+    '<div class="loading">กำลังโหลดวิดีโอ...</div>';
+
+  try {
+    const result = await api({ action: 'videos' });
+    videos = result.data || [];
+    fillCategories();
+    render();
+  } catch (error) {
+    $('videos').innerHTML =
+      '<div class="empty">' + escapeHTML(error.message) +
+      '<br><button class="btn" onclick="loadVideos()">ลองอีกครั้ง</button></div>';
+  }
+}
+
+function fillCategories() {
+  const select = $('category');
+  const oldValue = select.value;
+
+  const categories = [...new Set(
+    videos.map(v => v.category).filter(Boolean)
+  )];
+
+  select.innerHTML = '<option value="">ทุกหมวดหมู่</option>';
+
+  categories.forEach(category => {
+    const option = document.createElement('option');
+    option.value = category;
+    option.textContent = category;
+    select.appendChild(option);
+  });
+
+  select.value = categories.includes(oldValue) ? oldValue : '';
+}
+
+function render() {
+  const query = $('search').value.trim().toLowerCase();
+  const category = $('category').value;
+
+  const filtered = videos.filter(video => {
+    const text = (video.title + ' ' + video.description).toLowerCase();
+
+    return (!query || text.includes(query)) &&
+      (!category || video.category === category);
+  });
+
+  $('videos').innerHTML = '';
+
+  if (!filtered.length) {
+    $('videos').innerHTML =
+      '<div class="empty">ไม่พบวิดีโอ</div>';
+    return;
+  }
+
+  filtered.forEach(video => {
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+
+    const img = document.createElement('img');
+    img.alt = video.title || 'History video';
+    img.src = 'https://img.youtube.com/vi/' +
+      encodeURIComponent(video.youtubeId) + '/hqdefault.jpg';
+
+    const playIcon = document.createElement('div');
+    playIcon.className = 'play';
+    playIcon.textContent = '▶';
+
+    thumb.append(img, playIcon);
+    thumb.onclick = () => openVideo(video.id);
+
+    const body = document.createElement('div');
+    body.className = 'body';
+
+    const cat = document.createElement('div');
+    cat.className = 'category';
+    cat.textContent = video.category || 'HISTORY';
+
+    const title = document.createElement('h3');
+    title.textContent = video.title || 'ไม่มีชื่อวิดีโอ';
+
+    const desc = document.createElement('p');
+    desc.className = 'desc';
+    desc.textContent = video.description || 'เรื่องราวทางประวัติศาสตร์';
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const openButton = document.createElement('button');
+    openButton.className = 'btn';
+    openButton.textContent = '▶ รับชม';
+    openButton.onclick = () => openVideo(video.id);
+
+    const watchedButton = document.createElement('button');
+    watchedButton.className = 'btn secondary';
+    watchedButton.textContent =
+      video.watched ? 'ดูแล้ว ✓' : 'ทำเครื่องหมาย';
+
+    watchedButton.onclick = async () => {
+      try {
+        await api({ action: 'toggle', videoId: video.id });
+        await loadVideos();
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+
+    actions.append(openButton, watchedButton);
+    body.append(cat, title, desc, actions);
+    card.append(thumb, body);
+    $('videos').appendChild(card);
+  });
+}
+
+async function openVideo(id) {
+  const video = videos.find(v => String(v.id) === String(id));
+  if (!video) return;
+
+  $('modalTitle').textContent = video.title || 'HISTORY VIDEO';
+  $('modal').classList.remove('hidden');
+
+  $('frame').src =
+    'https://www.youtube.com/embed/' +
+    encodeURIComponent(video.youtubeId) + '?autoplay=1';
+
+  if (!liffReady || !userId) {
+    $('recordStatus').textContent =
+      'ยังบันทึกไม่ได้ กรุณาเปิดผ่าน LINE และเชื่อมต่อบัญชีให้สำเร็จ';
+    return;
+  }
+
+  $('recordStatus').textContent = 'กำลังบันทึกประวัติการรับชม...';
+
+  try {
+    await api({
+      action: 'record',
+      videoId: video.id,
+      userId: userId
+    });
+
+    $('recordStatus').textContent =
+      'บันทึกประวัติการรับชมเรียบร้อยแล้ว';
+
+  } catch (error) {
+    $('recordStatus').textContent =
+      'บันทึกไม่สำเร็จ: ' + error.message;
+  }
+}
+
+function closeVideo() {
+  $('frame').src = '';
+  $('modal').classList.add('hidden');
+}
+
+async function addVideo() {
+  const data = {
+    action: 'add',
+    title: $('title').value.trim(),
+    url: $('url').value.trim(),
+    category: $('cat').value.trim() || 'อื่น ๆ',
+    description: $('desc').value.trim()
+  };
+
+  if (!data.title || !data.url) {
+    $('addStatus').textContent =
+      'กรุณากรอกชื่อและลิงก์ YouTube';
+    return;
+  }
+
+  $('addStatus').textContent = 'กำลังเพิ่มวิดีโอ...';
+
+  try {
+    await api(data);
+    $('addStatus').textContent = 'เพิ่มวิดีโอสำเร็จ';
+
+    ['title', 'url', 'cat', 'desc'].forEach(id => {
+      $(id).value = '';
+    });
+
+    await loadVideos();
+
+  } catch (error) {
+    $('addStatus').textContent =
+      'เพิ่มไม่สำเร็จ: ' + error.message;
+  }
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeVideo();
+});
+
+window.addEventListener('load', () => {
+  loadVideos();
+  initLine();
+});
+</script>
+</body>
+</html>
